@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jaivannicarpas",
+  "compatibility_date": "2026-08-27",
+
+  // Sitio estático puro: no hay `main`, no hay código de Worker. Cloudflare
+  // sirve los archivos y nada más.
+  "assets": {
+    // ESTA es la línea que faltaba. Cloudflare venía subiendo `sitio/`, que es
+    // el código fuente: dentro hay un index.html que carga /src/main.jsx, y el
+    // navegador no sabe ejecutar JSX. De ahí la pantalla en blanco.
+    //
+    // `sitio/dist` no está en el repositorio a propósito (ver .gitignore): se
+    // construye en cada despliegue, así que el sitio publicado nunca puede
+    // quedar desfasado del código.
+    "directory": "./sitio/dist",
+
+    // /servicios sirve /servicios/index.html.
+    //
+    // Esto NO es el típico "todo al index.html" de una SPA, y la diferencia
+    // importa: `build-seo.mjs` genera un archivo real por ruta, cada uno con su
+    // título, su descripción y su canonical. Reescribir todo a la portada los
+    // volvería a dejar compartiendo metadatos, que es justo lo que ese script
+    // existe para evitar.
+    "html_handling": "auto-trailing-slash",
+
+    // Una URL que no existe devuelve nuestro 404.html con estado 404. Con
+    // "single-page-application" devolvería la portada con estado 200, y Google
+    // terminaría indexando direcciones inventadas como si fueran páginas.
+    "not_found_handling": "404-page"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

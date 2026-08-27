@@ -68,6 +68,45 @@ compuesto.
 
 ---
 
+## Despliegue (Cloudflare)
+
+El repositorio está conectado a Cloudflare por GitHub: cada push a `main`
+despliega solo.
+
+**En el panel de Cloudflare tiene que estar así:**
+
+| Campo | Valor |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | *(vacío — la raíz del repositorio)* |
+| Output directory | *(lo define `wrangler.jsonc`; puede dejarse vacío)* |
+
+**El Build command no es opcional.** `sitio/dist/` no está versionado a
+propósito, así que si Cloudflare no construye, sube el código fuente: el
+`index.html` de `sitio/` carga `/src/main.jsx`, el navegador no sabe ejecutar
+JSX y la página queda **en blanco**. Fue exactamente lo que pasó la primera vez.
+
+Se puede reproducir el despliegue completo en local con el mismo comando que
+corre Cloudflare:
+
+```bash
+npm run build      # instala y construye sitio/ → sitio/dist/
+```
+
+`wrangler.jsonc` define lo demás: `sitio/dist` como directorio de assets,
+`auto-trailing-slash` para que `/servicios` sirva `/servicios/index.html`, y
+`404-page` para que una URL inexistente devuelva el 404 real. **No lo cambie a
+`single-page-application`**: eso reescribiría todas las rutas a la portada y las
+siete páginas volverían a compartir metadatos, que es justo lo que
+`build-seo.mjs` existe para evitar.
+
+`sitio/public/_headers` fija el cacheo: eterno sólo para los bundles con hash en
+el nombre, treinta días para las fotografías (que no llevan hash) y revalidación
+siempre para el HTML.
+
+---
+
 ## SEO
 
 Lo que hay y dónde vive:

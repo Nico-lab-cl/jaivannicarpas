@@ -1,0 +1,56 @@
+# Cabeceras para Cloudflare. Vive en public/ para que Vite lo copie a dist/.
+#
+# La regla que gobierna todo esto: sólo se cachea para siempre lo que tiene el
+# contenido metido en el nombre del archivo. Todo lo demás se revalida, porque
+# un archivo con nombre estable y caché eterna es imposible de corregir — el
+# visitante que ya lo tiene no vuelve a pedirlo nunca.
+
+# Los bundles de Vite llevan hash del contenido (index-7QF4j2VR.js): un cambio
+# produce OTRO nombre, así que este nunca queda obsoleto. Un año e immutable.
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Las fotografías NO llevan hash: gallery-01-1200.webp se llama igual aunque se
+# regenere. Por eso treinta días y no un año — si hay que reemplazar una foto,
+# el sitio se corrige solo en un mes en vez de nunca.
+/assets/photos/*
+  Cache-Control: public, max-age=2592000
+/assets/gallery/*
+  Cache-Control: public, max-age=2592000
+/assets/hero/*
+  Cache-Control: public, max-age=2592000
+/assets/clientes/*
+  Cache-Control: public, max-age=2592000
+/assets/logo/*
+  Cache-Control: public, max-age=2592000
+/assets/texture/*
+  Cache-Control: public, max-age=2592000
+
+# El HTML se revalida siempre. Es lo que apunta a los bundles con hash: si se
+# cachea, el visitante sigue pidiendo la versión anterior del sitio entero por
+# más que se despliegue una nueva.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# El sitemap cambia en cada despliegue (lleva lastmod) y conviene que los
+# buscadores vean el actual, no uno de hace una semana.
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+# Seguridad. Nada exótico: el sitio no tiene formularios de pago ni sesión, así
+# que esto es sobre todo higiene.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  # El sitio no se embebe en ningún lado; negarlo evita el clickjacking clásico
+  # de superponer un iframe invisible sobre un botón.
+  X-Frame-Options: DENY
+  # Sin cámara, micrófono ni ubicación. Declararlo cierra la puerta a que un
+  # script de terceros los pida algún día.
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()

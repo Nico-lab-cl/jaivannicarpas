@@ -1,0 +1,9 @@
+{
+  "name": "jaivannicarpas",
+  "private": true,
+  "description": "Raíz del repositorio. El sitio vive en sitio/; esto sólo existe para que la construcción en Cloudflare tenga un punto de entrada.",
+  "scripts": {
+    "build": "cd sitio && npm ci && npm run build",
+    "deploy": "npm run build && npx wrangler deploy"
+  }
+}
