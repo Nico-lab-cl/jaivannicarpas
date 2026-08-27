@@ -3,6 +3,21 @@
   "name": "jaivannicarpas",
   "compatibility_date": "2026-08-27",
 
+  // Wrangler ejecuta esto ANTES de desplegar. Es la pieza que faltaba.
+  //
+  // Cloudflare corría `bun install` en la raíz —que no instala nada, porque acá
+  // no hay dependencias— y pasaba directo a `wrangler deploy`, sin construir
+  // nunca. El campo "Build command" del panel estaba vacío, y el despliegue
+  // fallaba con "assets.directory does not exist": sitio/dist no está en el
+  // repositorio, así que si nadie lo construye, no existe.
+  //
+  // Poniéndolo acá el despliegue deja de depender de un campo del panel que
+  // alguien puede dejar en blanco o borrar sin darse cuenta. El repositorio
+  // trae todo lo necesario para desplegarse solo.
+  "build": {
+    "command": "npm run build"
+  },
+
   // Sitio estático puro: no hay `main`, no hay código de Worker. Cloudflare
   // sirve los archivos y nada más.
   "assets": {

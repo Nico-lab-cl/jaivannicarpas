@@ -82,7 +82,9 @@ despliega solo.
 | Root directory | *(vacío — la raíz del repositorio)* |
 | Output directory | *(lo define `wrangler.jsonc`; puede dejarse vacío)* |
 
-**El Build command no es opcional.** `sitio/dist/` no está versionado a
+**El build ya no depende del panel.** `wrangler.jsonc` lo ejecuta con `build.command`, así que el repositorio se despliega solo. Dejar además `npm run build` en el campo Build command no estorba, pero no hace falta.
+
+ `sitio/dist/` no está versionado a
 propósito, así que si Cloudflare no construye, sube el código fuente: el
 `index.html` de `sitio/` carga `/src/main.jsx`, el navegador no sabe ejecutar
 JSX y la página queda **en blanco**. Fue exactamente lo que pasó la primera vez.
