@@ -1,0 +1,38 @@
+{
+  "widths": [
+    2000,
+    1100
+  ],
+  "heroes": [
+    {
+      "id": "home",
+      "focus": 54,
+      "alt": "Carpa estructural blanca montada en terreno abierto, con cielo despejado."
+    },
+    {
+      "id": "servicios",
+      "focus": 48,
+      "alt": "Carpa con cortinajes montada junto a una piscina."
+    },
+    {
+      "id": "casos",
+      "focus": 52,
+      "alt": "Carpa montada en zona portuaria, con grúas al fondo."
+    },
+    {
+      "id": "galeria",
+      "focus": 50,
+      "alt": "Interior de una carpa con sillas vestidas y pantalla, lista para una ceremonia."
+    },
+    {
+      "id": "nosotros",
+      "focus": 50,
+      "alt": "Carpa estructural blanca montada entre árboles."
+    },
+    {
+      "id": "contacto",
+      "focus": 50,
+      "alt": "Feria montada bajo carpas en la vía pública, con público circulando."
+    }
+  ]
+}

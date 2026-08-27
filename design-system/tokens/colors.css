@@ -1,0 +1,60 @@
+/* Carpas Jaivanni — color.
+   Brand colors are normative (Manual de Normas Gráficas v1.0, nov 2019, §6).
+   Only two brand colors exist. Everything else is a derived neutral or a system state. */
+:root{
+  /* Brand — do not alter */
+  --jv-grafito:#373A36; /* primary · RGB 55 58 54 · CMYK 69/60/64/54 · Pantone 369 C */
+  --jv-coral:#EA6852;   /* secondary · RGB 234 104 82 · CMYK 3/73/70/0 · Pantone 7416 C */
+
+  /* Coral working variants. Rest state is ALWAYS --jv-coral; these exist only for
+     interaction states and for the rare case where coral must carry small text. */
+  --jv-coral-hover:#D8543D;
+  --jv-coral-active:#C64A34;
+  --jv-coral-ink:#B8402A;   /* 5.5:1 on white — coral-as-text, use sparingly */
+  --jv-coral-wash:#FDF0ED;  /* +80% tint, for error field backgrounds only */
+
+  /* Grafito ramp — cool neutrals derived from the primary */
+  --jv-grafito-900:#22241F;
+  --jv-grafito-700:#373A36;
+  --jv-grafito-500:#6E7169;
+  --jv-grafito-300:#C9CAC7;
+  --jv-grafito-200:#E8E8E6;
+  --jv-grafito-100:#F7F7F6;
+  --jv-white:#FFFFFF;
+
+  /* System states — one green, one amber, one red. Never decorative. */
+  --jv-success:#2F6B4F;
+  --jv-success-wash:#EDF4F0;
+  --jv-warning:#9A6B15;
+  --jv-warning-wash:#FBF4E6;
+  --jv-danger:#B3261E;
+  --jv-danger-wash:#FBEDEC;
+
+  /* Semantic aliases — prefer these in components */
+  --text-strong:var(--jv-grafito-900);
+  --text-body:var(--jv-grafito-700);
+  --text-muted:var(--jv-grafito-500);
+  --text-inverse:var(--jv-white);
+  --text-on-coral:var(--jv-white);
+
+  --surface-page:var(--jv-white);
+  --surface-sunken:var(--jv-grafito-100);
+  --surface-card:var(--jv-white);
+  --surface-inverse:var(--jv-grafito-700);
+  --surface-inverse-deep:var(--jv-grafito-900);
+
+  --border-hairline:var(--jv-grafito-200);
+  --border-default:var(--jv-grafito-300);
+  --border-strong:var(--jv-grafito-700);
+  --border-technical:var(--jv-coral); /* 1px plan lines */
+
+  --action-primary:var(--jv-coral);
+  --action-primary-hover:var(--jv-coral-hover);
+  --action-primary-active:var(--jv-coral-active);
+  --action-primary-text:var(--jv-white);
+  --focus-ring:var(--jv-grafito-900);
+
+  /* Photo unification: every documentary photo sits under this overlay */
+  --overlay-photo:rgba(55,58,54,.55);
+  --overlay-photo-strong:rgba(55,58,54,.72); /* required behind Jm_blanco.png */
+}

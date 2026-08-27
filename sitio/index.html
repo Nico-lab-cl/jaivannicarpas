@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#373A36" />
+
+    <title>Carpas Jaivanni — Arriendo de carpas estructurales en Santiago y Valparaíso</title>
+    <meta name="description" content="Carpas estructurales montadas y ancladas en Santiago y la Región de Valparaíso. Visita técnica sin costo y plano de montaje antes de firmar. Las mismas carpas que montamos para DP World, la Armada y la Municipalidad de San Antonio." />
+
+    <!-- Canonical, og:url y el JSON-LD apuntan todos al mismo dominio. NO se
+         edita a mano: `scripts/build-seo.mjs` reescribe estas etiquetas en cada
+         ruta a partir de SITIO.url en src/data/site.js, que es el único lugar
+         donde el dominio está escrito. Ver [[CONFIRMAR: dominio definitivo]] ahí. -->
+    <link rel="canonical" href="https://carpasjaivanni.cl/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content="Carpas Jaivanni" />
+    <meta property="og:url" content="https://carpasjaivanni.cl/" />
+    <meta property="og:title" content="Su evento sigue en pie, llueva o sople." />
+    <meta property="og:description" content="Carpas estructurales montadas y ancladas en Santiago y la Región de Valparaíso, con plano de montaje antes de que usted firme." />
+    <meta property="og:image" content="https://carpasjaivanni.cl/assets/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Interior de una carpa estructural montada dentro de una faena industrial, con sillas vestidas y un camión cisterna al fondo." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Por omisión los buscadores recortan la vista previa de texto y limitan
+         la imagen. Este sitio vive de las fotografías de faena, así que se pide
+         explícitamente que la imagen se muestre grande. -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <link rel="icon" href="/assets/logo/Ji_color.png" />
+    <link rel="apple-touch-icon" href="/assets/logo/Ji_color.png" />
+
+    <!-- preconnect before the stylesheet so the font handshake overlaps with it -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Quien compra suele ser un encargado municipal o un supervisor de puerto
+         buscando proveedor por comuna, así que `areaServed` es la parte que se
+         gana el espacio. Va la Región Metropolitana primero, que es donde está
+         la mayor parte del trabajo, y después la Región de Valparaíso completa.
+
+         Los datos de contacto son los reales: un dato estructurado que afirma
+         un marcador de posición es peor que no tenerlo, porque Google lo publica
+         tal cual en el panel de resultados. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "Carpas Jaivanni",
+        "description": "Arriendo de carpas estructurales y producción de eventos en Santiago y la Región de Valparaíso.",
+        "url": "https://carpasjaivanni.cl/",
+        "image": "https://carpasjaivanni.cl/assets/og.jpg",
+        "logo": "https://carpasjaivanni.cl/assets/logo/Jm_color.png",
+        "telephone": "+56985848124",
+        "email": "eventosjaivanni@gmail.com",
+        "legalName": "Inversiones Bauzá Tapia Limitada",
+        "taxID": "78.496.341-1",
+        "foundingDate": "1990",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "San Antonio",
+          "addressRegion": "Región de Valparaíso",
+          "addressCountry": "CL"
+        },
+        "areaServed": [
+          { "@type": "AdministrativeArea", "name": "Región Metropolitana de Santiago" },
+          { "@type": "AdministrativeArea", "name": "Región de Valparaíso" },
+          { "@type": "City", "name": "Santiago" },
+          { "@type": "City", "name": "Providencia" },
+          { "@type": "City", "name": "Las Condes" },
+          { "@type": "City", "name": "Vitacura" },
+          { "@type": "City", "name": "Lo Barnechea" },
+          { "@type": "City", "name": "Colina" },
+          { "@type": "City", "name": "Pirque" },
+          { "@type": "City", "name": "Buin" },
+          { "@type": "City", "name": "Valparaíso" },
+          { "@type": "City", "name": "Viña del Mar" },
+          { "@type": "City", "name": "Concón" },
+          { "@type": "City", "name": "Casablanca" },
+          { "@type": "City", "name": "San Antonio" },
+          { "@type": "City", "name": "Algarrobo" },
+          { "@type": "City", "name": "El Quisco" },
+          { "@type": "City", "name": "El Tabo" },
+          { "@type": "City", "name": "Cartagena" },
+          { "@type": "City", "name": "Santo Domingo" }
+        ],
+        "makesOffer": [
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Arriendo de carpas estructurales" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Pistas de baile y piso nivelado" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mobiliario y equipamiento para eventos" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Visita técnica y plano de montaje" } },
+          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Producción integral de eventos" } }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <div style="max-width:640px;margin:64px auto;padding:0 24px;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Carpas Jaivanni</h1>
+        <p>Arriendo de carpas estructurales en Santiago y la Región de Valparaíso.
+           Visita técnica sin costo. Plano de montaje antes de firmar.</p>
+        <p>Este sitio necesita JavaScript para el catálogo y el configurador.
+           Puede escribirnos a
+           <a href="mailto:eventosjaivanni@gmail.com">eventosjaivanni@gmail.com</a>
+           o por WhatsApp al
+           <a href="https://wa.me/56985848124">+56 9 8584 8124</a>.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

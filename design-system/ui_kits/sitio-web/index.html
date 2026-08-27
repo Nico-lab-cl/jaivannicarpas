@@ -1,0 +1,80 @@
+<!-- @dsCard group="Sitio web" viewport="1440x900" name="Sitio Carpas Jaivanni" subtitle="Cinco páginas navegables: inicio, servicios, casos, nosotros, contacto" -->
+<!-- @startingPoint section="Sitio web" subtitle="Sitio navegable completo con navbar, footer y animaciones" viewport="1440x900" -->
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Carpas Jaivanni — UI kit</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+html,body{margin:0}
+body{background:var(--surface-page)}
+.switcher{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:flex;gap:4px;padding:5px;background:rgba(34,36,31,.94);backdrop-filter:blur(8px);border-radius:999px;box-shadow:var(--shadow-float);max-width:calc(100vw - 24px);overflow-x:auto}
+.switcher button{min-height:34px;padding:0 13px;border:none;border-radius:999px;background:transparent;color:rgba(255,255,255,.68);font:var(--type-button);font-size:var(--text-size-nano);letter-spacing:var(--ls-button);cursor:pointer;white-space:nowrap;transition:var(--transition-hover)}
+.switcher button[data-on="1"]{background:#fff;color:var(--jv-grafito-900)}
+.switcher .sep{width:1px;background:rgba(255,255,255,.2);margin:4px 4px;flex:none}
+.phone{width:390px;margin:28px auto 96px;border-radius:34px;overflow:hidden;box-shadow:var(--shadow-float),0 0 0 8px var(--jv-grafito-900);background:#fff}
+.stage{min-height:100vh}
+.stage[data-m="1"]{background:var(--jv-grafito-200)}
+</style></head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../../_ds_bundle.js"></script>
+<script type="text/babel" src="Chrome.jsx"></script>
+<script type="text/babel" src="Casos.jsx"></script>
+<script type="text/babel" src="Home.jsx"></script>
+<script type="text/babel" src="Servicios.jsx"></script>
+<script type="text/babel" src="Nosotros.jsx"></script>
+<script type="text/babel" src="Cotizador.jsx"></script>
+<script type="text/babel" src="Contacto.jsx"></script>
+<script type="text/babel" src="Configurador.jsx"></script>
+<script type="text/babel" src="EstadosError.jsx"></script>
+<script type="text/babel" data-presets="react">
+const { WhatsAppFab } = window.CarpasJaivanniDesignSystem_04f8ab;
+
+/* The five real pages, then the two extra surfaces the design system documents. */
+const VIEWS = [
+  ['home', 'Inicio'], ['servicios', 'Servicios'], ['casos', 'Casos'],
+  ['nosotros', 'Nosotros'], ['contacto', 'Contacto'],
+  ['configurador', 'Configurador'], ['errores', 'Errores'],
+];
+
+function App() {
+  const [view, setView] = React.useState('home');
+  const [mobile, setMobile] = React.useState(false);
+  const go = (v) => { setView(v); window.scrollTo(0, 0); };
+  /* The quote form lives on Contacto, so every CTA and the cotizador route land there. */
+  const nav = (id) => go(id === 'cotizador' ? 'contacto' : id);
+  const cta = () => go('contacto');
+
+  const body =
+    view === 'servicios' ? <Servicios mobile={mobile} onCta={cta} /> :
+    view === 'casos' ? <Casos mobile={mobile} onCta={cta} /> :
+    view === 'nosotros' ? <Nosotros mobile={mobile} onCta={cta} /> :
+    view === 'contacto' ? <Contacto mobile={mobile} /> :
+    view === 'configurador' ? <ConfiguradorScreen mobile={mobile} /> :
+    view === 'errores' ? <EstadosErrorScreen mobile={mobile} /> :
+    <Home mobile={mobile} onCta={cta} onNavigate={nav} />;
+
+  return (
+    <div className="stage" data-m={mobile ? '1' : '0'}>
+      {mobile
+        ? <div className="phone">
+            <Page mobile page={view} onNavigate={nav} onCta={cta}>{body}</Page>
+          </div>
+        : <Page mobile={false} page={view} onNavigate={nav} onCta={cta}>{body}</Page>}
+      {!mobile && <WhatsAppFab phone="56900000000" expanded message="Hola, quiero cotizar una carpa" />}
+      <div className="switcher">
+        {VIEWS.map(([id, label]) => (
+          <button key={id} data-on={view === id ? '1' : '0'} onClick={() => go(id)}>{label}</button>
+        ))}
+        <span className="sep"></span>
+        <button data-on={mobile ? '0' : '1'} onClick={() => setMobile(false)}>Escritorio</button>
+        <button data-on={mobile ? '1' : '0'} onClick={() => setMobile(true)}>Móvil</button>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body></html>

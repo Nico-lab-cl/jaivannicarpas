@@ -1,0 +1,16 @@
+/* Carpas Jaivanni — element defaults. Minimal; components carry their own styling. */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--surface-page);color:var(--text-body);font:var(--type-body);-webkit-font-smoothing:antialiased;text-wrap:pretty}
+h1,h2,h3,h4,p{margin:0}
+h1{font:var(--type-h1);letter-spacing:var(--ls-display);color:var(--text-strong)}
+h2{font:var(--type-h2);letter-spacing:var(--ls-display);color:var(--text-strong)}
+h3{font:var(--type-h3);color:var(--text-strong)}
+h4{font:var(--type-h4);color:var(--text-strong)}
+/* Links are grafito + underline. Coral is reserved for the primary action; a coral
+   link would compete with the CTA — that is conversion anti-pattern no. 1. */
+a{color:var(--text-strong);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:var(--transition-hover)}
+a:hover{color:var(--jv-grafito-500);text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+img{display:block;max-width:100%}
+small{font-size:var(--text-size-micro)}
+::selection{background:var(--jv-coral);color:#fff}

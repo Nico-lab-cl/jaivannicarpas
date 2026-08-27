@@ -1,0 +1,953 @@
+/* App-level layout.
+
+   The prototype expressed its two breakpoints as a `mobile` prop so both could be
+   shown side by side in the design tool. Production does it the way the design
+   system actually asks for — "mobile is the design, desktop is the adaptation" —
+   so every layout rule below starts at the narrow case and widens with min-width
+   media queries. Components keep their own inline styles; only layout lives here. */
+
+:root {
+  /* Line length, calibrated rather than assumed.
+
+     The obvious way to set a measure is `max-width: 66ch`, but `ch` is the width
+     of the digit zero, and in Montserrat zero is about 15% wider than the average
+     lowercase glyph. A column set to 78ch renders about 102 characters — measured,
+     not guessed — which is well past the point where the eye loses the line
+     return. These are em-based and calibrated against rendered text, so they mean
+     what they say and still scale with font size. */
+  --measure: 34em;        /* ≈ 66 characters — long-form body copy */
+  --measure-tight: 27em;  /* ≈ 52 characters — notes, captions, sidebars */
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: var(--pad-inline);
+}
+
+/* Nothing that reads as a paragraph is allowed past the measure, wherever it is. */
+.measure { max-width: var(--measure); }
+.measure-tight { max-width: var(--measure-tight); }
+
+.section { padding-block: var(--section-y); }
+.section--sunken { background: var(--surface-sunken); }
+.section--dark { background: var(--surface-inverse); color: var(--text-inverse); }
+.section--deep { background: var(--surface-inverse-deep); color: var(--text-inverse); }
+
+/* --- skip link: first tab stop, invisible until focused --- */
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 12px 18px;
+  background: var(--jv-grafito-900);
+  color: #fff;
+  font: var(--type-button);
+  text-decoration: none;
+}
+.skip { min-height: var(--touch-min); display: inline-flex; align-items: center; }
+.skip:focus { left: 8px; top: 8px; }
+
+/* --- generic responsive stacks --- */
+.stack { display: flex; flex-direction: column; gap: var(--space-6); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+
+.cols { display: grid; gap: var(--space-8); grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  .cols--2 { grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+  .cols--sidebar { grid-template-columns: 1fr 1.7fr; gap: var(--space-16); }
+  .cols--form { grid-template-columns: 1.6fr 1fr; gap: var(--space-12); }
+  .cols--split { grid-template-columns: 1.2fr 1fr; gap: var(--space-16); }
+  .cols--faq { grid-template-columns: 1fr 1.4fr; gap: var(--space-16); }
+}
+
+.cards { display: grid; gap: var(--space-4); grid-template-columns: 1fr 1fr; }
+@media (min-width: 640px) { .cards { gap: var(--space-6); grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .cards--3 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .cards--4 { grid-template-columns: repeat(4, 1fr); } }
+
+/* Two text-heavy panels: one column on a phone, two side by side from tablet up.
+   The default .cards starts at two columns, which suits portrait thumbnails and
+   crushes prose — a card of running text at half a 390px screen is unreadable. */
+.cards--pair { grid-template-columns: 1fr; }
+@media (min-width: 860px) { .cards--pair { grid-template-columns: 1fr 1fr; } }
+
+.stats { display: grid; gap: var(--space-6); grid-template-columns: 1fr 1fr; }
+@media (min-width: 900px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+
+/* --- header --- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, .93);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-hairline);
+  transition: box-shadow var(--dur-base) var(--ease-standard);
+}
+.header[data-lifted="1"] { box-shadow: 0 1px 12px rgba(34, 36, 31, .07); }
+.header__bar {
+  min-height: var(--header-height-mobile);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+@media (min-width: 1024px) { .header__bar { min-height: var(--header-height); gap: var(--space-6); } }
+
+.header__nav { display: none; }
+@media (min-width: 1024px) {
+  /* Items are 48px tall so the hit area meets the touch minimum on the laptop
+     trackpads and touchscreens this actually gets browsed on; the underline is
+     pinned to the text baseline rather than to the bottom of that box, so the
+     larger target does not push the rule away from the word. */
+  .header__nav { display: flex; align-items: stretch; gap: var(--space-6); margin-left: var(--space-8); }
+  .header__nav button { min-height: var(--touch-min); display: inline-flex; align-items: center; }
+}
+.header__phone { display: none; }
+@media (min-width: 1180px) { .header__phone { display: flex; } }
+.header__burger { display: grid; }
+@media (min-width: 1024px) { .header__burger { display: none; } }
+
+.header__logo-full { display: none; }
+@media (min-width: 1024px) { .header__logo-full { display: block; } .header__logo-icon { display: none; } }
+
+.header__panel {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height var(--dur-slow) var(--ease-standard);
+}
+.header__panel[data-open="1"] { max-height: 340px; border-top: 1px solid var(--border-hairline); }
+@media (min-width: 1024px) { .header__panel { display: none; } }
+
+/* --- footer --- */
+.footer {
+  background: var(--surface-inverse-deep);
+  color: var(--text-inverse);
+  padding-block: var(--space-16) var(--space-8);
+}
+.footer__grid { display: grid; gap: var(--space-8); grid-template-columns: 1fr; }
+@media (min-width: 640px) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Cinco columnas SÓLO cuando caben de verdad.
+
+   El piso  mantiene los cuatro encabezados en una misma línea de
+   base, pero también impide que una columna se encoja: a 1024 px las cinco no
+   entraban y empujaban la página 155 px hacia la derecha. A partir de 1200 sí
+   caben; por debajo van en dos columnas, que es lo que un footer denso necesita
+   en tablet de todos modos. */
+@media (min-width: 1200px) {
+  .footer__grid {
+    grid-template-columns: minmax(200px, 1fr) repeat(4, minmax(max-content, auto));
+    gap: var(--space-8) var(--space-12);
+  }
+}
+.footer__brand { grid-column: 1 / -1; }
+@media (min-width: 1200px) { .footer__brand { grid-column: auto; } }
+
+/* --- hero --- */
+.hero { position: relative; overflow: hidden; background: var(--surface-inverse-deep); }
+.hero__media { position: absolute; inset: 0; }
+.hero__media img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.82); }
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  /* The one gradient in the system, and it is functional: a protection scrim so
+     white type stays legible over documentary photography. */
+  background: linear-gradient(to right, rgba(34, 36, 31, .92), rgba(34, 36, 31, .64));
+}
+.hero__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5, 20px);
+  /* El alto del hero lo fija min-height, no este relleno. Cuando el relleno era
+     de 96px arriba, el bloque de texto crecía hasta el alto completo del hero y
+     no quedaba fotografía a la vista — que es el problema que esto resuelve. */
+  padding-block: var(--space-12) var(--space-16);
+}
+@media (min-width: 900px) { .hero__body { gap: var(--space-6); padding-block: var(--space-16); } }
+
+.hero--home { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 1024px) {
+  .hero--home .hero__body { padding-right: 0; }
+  .hero--home .hero__inner { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--space-8); align-items: center; }
+}
+@media (min-width: 1280px) {
+  .hero--home .hero__inner { grid-template-columns: 1.15fr .85fr; gap: var(--space-12); }
+}
+/* El modelo del hero aparece desde tablet apaisada. Antes exigía 1100px, con lo
+   que ni una iPad horizontal ni un notebook de 1024 lo veían nunca. */
+.hero__model { display: none; }
+@media (min-width: 1024px) { .hero__model { display: block; } }
+
+/* --- photo band: full-bleed on purpose --- */
+.band { background: var(--surface-inverse-deep); }
+.band__strip { display: flex; gap: 2px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.band__cell { flex: 0 0 72%; height: 220px; overflow: hidden; scroll-snap-align: start; }
+@media (min-width: 768px) { .band__cell { flex: 1 1 0; min-width: 0; height: var(--band-h, 300px); } }
+.band__cell img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; filter: saturate(.85); }
+
+/* --- media wells --- */
+.well { overflow: hidden; background: var(--jv-grafito-200); border-radius: var(--radius-input); }
+.well--photo { aspect-ratio: var(--ratio-photo); }
+.well--portrait { aspect-ratio: var(--ratio-portrait); }
+.well--wide { aspect-ratio: var(--ratio-wide); }
+.well img { width: 100%; height: 100%; object-fit: cover; }
+
+/* --- the 3D panel --- */
+.model {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  overflow: hidden;
+}
+.model--dark { background: var(--surface-inverse); box-shadow: none; }
+.model__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--pad-card) var(--pad-card) 0;
+}
+.model__hint {
+  padding: 0 var(--pad-card) var(--pad-card);
+  font: var(--type-body);
+  font-size: var(--text-size-nano);
+  color: var(--text-muted);
+  max-width: var(--measure);
+}
+/* grafito-500 on grafito-700 measures 2.3:1 — invisible. On the dark panel the
+   hint has to come off the white end of the ramp instead. */
+.model--dark .model__hint { color: rgba(255, 255, 255, .72); }
+
+/* --- misc --- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* 48 px, no 40: es el mínimo táctil que fija el sistema de diseño, y los
+     filtros son justamente lo que más se toca con el pulgar en un teléfono. */
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-body);
+  font: var(--type-button);
+  letter-spacing: var(--ls-button);
+  cursor: pointer;
+  transition: var(--transition-hover);
+}
+.chip[aria-pressed="true"] {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+  border-color: var(--border-strong);
+}
+
+.eyebrow {
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-eyebrow);
+  color: var(--text-muted);
+}
+.eyebrow--inverse { color: rgba(255, 255, 255, .6); }
+
+.lead-inverse { font: var(--type-lead); color: rgba(255, 255, 255, .86); }
+
+/* Pending data is visible but never louder than a real figure. */
+.pending { color: var(--jv-grafito-300); }
+
+/* --- proof strip: the client names, out of the hero --- */
+.proof {
+  background: var(--surface-page);
+  border-bottom: 1px solid var(--border-hairline);
+  padding-block: var(--space-8);
+}
+
+/* --- gallery --- */
+.grupos { display: flex; flex-direction: column; gap: var(--space-16); }
+
+.grupo { display: flex; flex-direction: column; gap: var(--space-6); }
+.grupo__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-strong);
+}
+.grupo__name { font: var(--type-h3); color: var(--text-strong); margin: 0; }
+.grupo__meta {
+  display: block;
+  margin-top: 4px;
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fixed tracks rather than CSS columns: masonry reads top-to-bottom per column,
+   which scrambles the order photographs were shot in. A row-wise grid keeps a
+   job's sequence intact, and the per-tile aspect-ratio does the visual variety. */
+.mosaico {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 640px) { .mosaico { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); } }
+@media (min-width: 1000px) { .mosaico { grid-template-columns: repeat(4, 1fr); } }
+
+.tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: var(--jv-grafito-200);
+  border-radius: var(--radius-input);
+  overflow: hidden;
+  cursor: zoom-in;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+}
+.tile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* --- catálogo: drawn, not tabulated --- */
+.catalogo { display: flex; flex-direction: column; gap: var(--space-8); }
+
+.catalogo__cards {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(2, 1fr);
+}
+/* Cinco productos, no cuatro: con cuatro columnas la pista de baile quedaba
+   sola en una segunda fila, que es el error de proximidad clásico — un elemento
+   separado del grupo al que pertenece se lee como si fuera otra cosa. */
+/* En dos columnas con cinco productos, el quinto queda solo. Que ocupe el ancho
+   completo lo hace ver deliberado en vez de sobrante. */
+.catalogo__cards > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 680px)  {
+  .catalogo__cards { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .catalogo__cards > :last-child:nth-child(odd) { grid-column: auto; }
+}
+@media (min-width: 1180px) { .catalogo__cards { grid-template-columns: repeat(5, 1fr); } }
+
+.carpa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--pad-card);
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface-card);
+  border: none;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  transition: box-shadow var(--dur-base) var(--ease-standard), transform var(--dur-base) var(--ease-standard);
+}
+.carpa:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--jv-grafito-500), var(--shadow-raised); }
+.carpa[data-active="1"] {
+  /* Coral is the primary action, so a selected card is marked by weight and a
+     grafito ring — not by turning the card into a second CTA. */
+  box-shadow: inset 0 0 0 2px var(--jv-grafito-900), var(--shadow-raised);
+}
+
+.carpa__tipo {
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-eyebrow);
+  color: var(--text-muted);
+}
+.carpa__medida {
+  font: var(--type-h3);
+  font-size: 1.375rem;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+.carpa__plan { display: block; padding: var(--space-3) 0; }
+.carpa__area {
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.carpa__caps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-hairline);
+}
+.carpa__caps > span { display: flex; justify-content: space-between; gap: var(--space-3); }
+.carpa__caps em {
+  font: var(--type-body);
+  font-size: var(--text-size-nano);
+  font-style: normal;
+  color: var(--text-muted);
+}
+.carpa__caps b {
+  font: var(--type-body);
+  font-size: var(--text-size-nano);
+  font-weight: 600;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogo__stage { display: grid; gap: var(--space-8); grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 900px) { .catalogo__stage { grid-template-columns: 1.5fr 1fr; gap: var(--space-12); } }
+
+.catalogo__aside { display: flex; flex-direction: column; gap: var(--space-6); }
+.catalogo__specs { margin: 0; display: flex; flex-direction: column; }
+.catalogo__specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.catalogo__specs dt { font: var(--type-body); font-size: var(--text-size-micro); color: var(--text-muted); }
+.catalogo__specs dd {
+  margin: 0;
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  font-weight: 600;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogo__extra {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-input);
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-body);
+}
+.catalogo__note {
+  margin: 0;
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-muted);
+}
+
+/* --- coverage zones --- */
+.zonas { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .zonas { grid-template-columns: 1.1fr 1.3fr .8fr; gap: var(--space-8); } }
+
+.zona {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-strong);
+}
+/* The out-of-region column has no comuna list, so it gets a lighter rule and
+   reads as a footnote to the two real zones rather than a third equal one. */
+.zona[data-empty="1"] { border-top-color: var(--border-hairline); }
+
+.zona__head { display: flex; flex-direction: column; gap: 6px; }
+.zona__region { font: var(--type-h4); font-size: 1.125rem; color: var(--text-strong); margin: 0; }
+.zona__detail {
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-muted);
+  margin: 0;
+  max-width: var(--measure-tight);
+}
+.zona__comunas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.zona__comunas li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: var(--radius-input);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-body);
+}
+.zona__nota {
+  margin: 0;
+  font: var(--type-body);
+  font-size: var(--text-size-nano);
+  color: var(--text-muted);
+}
+
+/* Band cells are buttons now, so they need the button reset. */
+.band__cell { padding: 0; border: none; cursor: zoom-in; background: none; }
+.band__cell:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+
+/* Preliminary-data warning. Amber, never coral: coral is the primary action and
+   a warning that competes with the CTA is a warning nobody reads as a warning. */
+.catalogo__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--jv-warning-wash);
+  box-shadow: inset 0 0 0 1px var(--jv-warning);
+  border-radius: var(--radius-input);
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-body);
+}
+.catalogo__aviso > span { max-width: var(--measure); }
+
+/* --- carrusel de clientes --- */
+.clientes { overflow: hidden; }
+.clientes__pista {
+  /* Se difumina en los bordes en vez de cortar en seco: el recorte duro delata
+     que hay una cinta y rompe la ilusión de continuidad. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.clientes__lista {
+  display: flex;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) 0;
+  width: max-content;
+  /* --n tarjetas duplicadas: recorre la mitad exacta y vuelve a cero, así el
+     salto cae sobre un fotograma idéntico. 9 s por tarjeta es lento a propósito
+     — el público objetivo no está haciendo scroll rápido, está leyendo nombres. */
+  animation: clientes-desliza calc(var(--n) * 9s) linear infinite;
+}
+@keyframes clientes-desliza {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - var(--space-4) / 2)); }
+}
+/* Se detiene con el cursor encima o cuando el teclado entra en la cinta: un
+   carrusel que sigue moviéndose mientras alguien intenta leerlo es hostil. */
+.clientes:hover .clientes__lista,
+.clientes:focus-within .clientes__lista { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .clientes__lista { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+  .clientes__pista { -webkit-mask-image: none; mask-image: none; }
+}
+
+.cliente {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 220px;
+  min-height: 176px;
+  padding: var(--space-4) var(--space-5, 20px);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  transition: transform var(--dur-base) var(--ease-standard),
+              box-shadow var(--dur-base) var(--ease-standard);
+}
+.cliente:hover {
+  transform: scale(1.07);
+  box-shadow: inset 0 0 0 1px var(--jv-grafito-500), var(--shadow-raised);
+  z-index: 1;
+}
+
+/* Los ocho logos vienen de ocho instituciones distintas: azul marino y oro, un
+   arcoíris, cian, rojo y verde. Juntos y a todo color pelean entre sí y contra
+   una paleta de marca que son dos colores. En reposo van desaturados —que es lo
+   que los vuelve una fila y no una feria— y recuperan su color al pasar el
+   cursor, donde además ya hay zoom. */
+.cliente__logo {
+  /* Sin re-escalado: los archivos ya salen normalizados por área desde
+     build-logos.mjs, y volver a limitarlos acá deshace justamente eso —
+     recortaba el escudo de la Armada a 48×76 mientras el logotipo apaisado
+     conservaba 123×62, el doble de mancha. El tope coincide con MAX_H del
+     script, así que no llega a morder ninguno. */
+  max-width: 100%;
+  max-height: 108px;
+  object-fit: contain;
+  filter: grayscale(1) contrast(.92);
+  opacity: .72;
+  transition: filter var(--dur-base) var(--ease-standard),
+              opacity var(--dur-base) var(--ease-standard);
+}
+.cliente:hover .cliente__logo { filter: none; opacity: 1; }
+
+.cliente__nombre {
+  font: var(--type-h4);
+  font-size: 1.0625rem;
+  color: var(--text-strong);
+  text-align: center;
+  text-wrap: balance;
+}
+.cliente__detalle {
+  font: var(--type-body);
+  font-size: var(--text-size-nano);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Visible para lectores de pantalla, no para el ojo. */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- parallax del hero --- */
+.hero__media--parallax img {
+  /* Sobredimensionada un 12% para que el desplazamiento tenga de dónde tirar sin
+     descubrir el borde de la foto. */
+  height: 112%;
+  will-change: transform;
+}
+
+/* --- vitrina del home --- */
+.vitrina {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 700px) { .vitrina { grid-template-columns: repeat(4, 1fr); gap: var(--space-4); } }
+.vitrina .tile img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: saturate(.88);
+  transition: filter var(--dur-base) var(--ease-standard), transform 520ms var(--ease-out);
+}
+.vitrina .tile:hover img { filter: none; transform: scale(1.05); }
+
+/* ============================================================ HERO ==========
+   El titular del hero NO usa --type-h1.
+
+   Medido: con el token global llegaba a 64 px en un notebook de 1280 y el bloque
+   de texto ocupaba el 100% del alto del hero — es decir, la fotografía quedaba
+   íntegramente detrás de tipografía. El hero existe para mostrar una carpa
+   montada; si el texto la tapa, es una imagen decorativa cara.
+
+   Esta escala baja el techo a 44 px y sube el piso a 30, con lo que el titular
+   sigue mandando (contraste) pero deja respirar la foto. El resto del sitio
+   conserva --type-h1 intacto. */
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  font-size: clamp(1.875rem, calc(22px + 1.55vw), 2.75rem);
+  line-height: 1.14;
+  letter-spacing: var(--ls-display);
+  max-width: 19ch;
+}
+
+/* Alto mínimo para que quede fotografía visible por debajo y por encima del
+   texto. En móvil la pantalla ya es alta y el CTA manda, así que es menor. */
+.hero { min-height: clamp(380px, 56vh, 560px); display: flex; align-items: flex-end; }
+.hero__body { width: 100%; }
+@media (min-width: 900px) {
+  .hero { min-height: clamp(480px, 62vh, 660px); align-items: center; }
+}
+
+/* El velo se aclara un punto: con el titular más chico ya no hace falta tanto
+   para sostener el contraste del texto, y la carpa se ve más. */
+.hero__scrim {
+  background: linear-gradient(to right, rgba(34, 36, 31, .88), rgba(34, 36, 31, .52));
+}
+@media (max-width: 899px) {
+  /* En vertical el texto cae abajo, así que el velo debe oscurecer abajo y no a
+     un costado: un degradado horizontal deja el titular sobre cielo claro. */
+  .hero__scrim {
+    background: linear-gradient(to bottom, rgba(34, 36, 31, .30) 0%, rgba(34, 36, 31, .82) 72%);
+  }
+}
+
+/* El modelo del hero va sin panel: con tarjeta oscura tapaba justo la mitad de
+   la fotografía que el hero existe para mostrar. Sin ella, la estructura de
+   alambre queda flotando sobre la carpa real — que además dice lo mismo dos
+   veces, en dibujo y en obra. */
+.model--bare { background: none; box-shadow: none; border-radius: 0; }
+.model--bare .model__hint { color: rgba(255, 255, 255, .74); padding-inline: 0; }
+.model--bare .model__head { padding-inline: 0; }
+
+/* --- páginas legales --- */
+.legal { display: flex; flex-direction: column; gap: var(--space-12); max-width: 62rem; }
+.legal__intro {
+  font: var(--type-lead);
+  color: var(--text-body);
+  margin: 0;
+  max-width: var(--measure);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--border-strong);
+}
+.legal__bloque { display: flex; flex-direction: column; gap: var(--space-4); }
+.legal__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font: var(--type-h3);
+  color: var(--text-strong);
+  margin: 0;
+}
+.legal__n {
+  font: var(--type-eyebrow);
+  color: var(--jv-coral-ink);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+/* El cuerpo se alinea con el título, no con el numeral: es el mismo eje que usan
+   los pasos y los hallazgos, y repetirlo es lo que hace que la página se lea
+   como parte del sitio y no como un anexo legal pegado. */
+.legal__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  font: var(--type-body);
+  color: var(--text-body);
+}
+@media (min-width: 640px) { .legal__cuerpo { padding-left: calc(var(--space-4) + 2.2em); } }
+.legal__cuerpo p { margin: 0; }
+.legal__cuerpo ul {
+  margin: 0;
+  padding-left: 1.15em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.legal__cuerpo li::marker { color: var(--text-muted); }
+.legal__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-strong);
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-muted);
+}
+
+/* --- respaldo (donde irían los testimonios) --- */
+.respaldo { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+@media (min-width: 700px)  { .respaldo { grid-template-columns: repeat(2, 1fr); gap: var(--space-8); } }
+@media (min-width: 1100px) { .respaldo { grid-template-columns: repeat(4, 1fr); } }
+
+.respaldo__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, .22);
+}
+.respaldo__item[data-dark="0"] { border-top-color: var(--border-hairline); }
+
+.respaldo__dato {
+  font: var(--type-h2);
+  font-size: clamp(1.75rem, calc(20px + 1.4vw), 2.5rem);
+  letter-spacing: var(--ls-display);
+  color: var(--text-inverse);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+.respaldo__item[data-dark="0"] .respaldo__dato { color: var(--text-strong); }
+
+.respaldo__titulo {
+  font: var(--type-h4);
+  font-size: 1.0625rem;
+  color: var(--text-inverse);
+  margin: 0;
+}
+.respaldo__item[data-dark="0"] .respaldo__titulo { color: var(--text-strong); }
+
+.respaldo__detalle {
+  font: var(--type-body);
+  font-size: var(--text-size-small);
+  color: rgba(255, 255, 255, .74);
+  margin: 0;
+  max-width: var(--measure-tight);
+}
+.respaldo__item[data-dark="0"] .respaldo__detalle { color: var(--text-muted); }
+
+.nota-preset {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-input);
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-body);
+}
+.nota-preset > span { max-width: var(--measure-tight); }
+
+/* La tarjeta de servicio entera es el botón: un enlace pequeño dentro de una
+   tarjeta grande desperdicia el objetivo táctil que la tarjeta ya es. */
+.servicio {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  background: var(--surface-card);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  transition: box-shadow var(--dur-base) var(--ease-standard),
+              transform var(--dur-base) var(--ease-standard);
+}
+.servicio:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--jv-grafito-500), var(--shadow-raised);
+}
+.servicio:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.servicio__ir {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: var(--space-4);
+  font: var(--type-button);
+  letter-spacing: var(--ls-button);
+  color: var(--text-strong);
+}
+.servicio__ir svg { transition: transform var(--dur-base) var(--ease-out); }
+.servicio:hover .servicio__ir svg { transform: translateY(3px); }
+
+/* --- los dos públicos --- */
+.publico {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+}
+.publico__foto { aspect-ratio: var(--ratio-wide); background: var(--jv-grafito-200); overflow: hidden; }
+.publico__foto img { width: 100%; height: 100%; object-fit: cover; }
+.publico__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--pad-card-lg);
+  flex: 1;
+}
+.publico__titulo { font: var(--type-h3); font-size: 1.375rem; margin: 0; }
+.publico__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.publico__lista li {
+  display: flex;
+  gap: 10px;
+  font: var(--type-body);
+  font-size: var(--text-size-small);
+  color: var(--text-body);
+}
+.publico__pie {
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-muted);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-hairline);
+  max-width: var(--measure);
+}
+/* El crédito de la foto va al fondo de la tarjeta y no bajo la imagen: pegado a
+   la foto competía con el título; acá cierra la tarjeta, que es donde el ojo ya
+   terminó de leer. */
+.publico__credito {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  font: var(--type-body);
+  font-size: var(--text-size-nano);
+  color: var(--text-muted);
+}
+
+/* --- banda de cierre con fotografía --- */
+.cierre { display: grid; gap: var(--space-8); grid-template-columns: 1fr; align-items: center; }
+@media (min-width: 860px) { .cierre { grid-template-columns: .85fr 1fr; gap: var(--space-12); } }
+.cierre__foto {
+  aspect-ratio: var(--ratio-photo);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--jv-grafito-200);
+}
+.cierre__foto img { width: 100%; height: 100%; object-fit: cover; }
+.cierre__texto { display: flex; flex-direction: column; gap: var(--space-5, 20px); }
+
+/* --- divulgación progresiva en móvil --- */
+.detalle { display: flex; flex-direction: column; gap: var(--space-4); }
+.detalle__control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+  cursor: pointer;
+  text-align: left;
+  font: var(--type-button);
+  letter-spacing: var(--ls-button);
+  color: var(--text-strong);
+}
+.detalle__signo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--dur-base) var(--ease-standard);
+}
+.detalle__signo[data-abierto="1"] { transform: rotate(45deg); }
+.detalle__cuerpo { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* En pantallas donde el texto sí cabe, el control desaparece por completo: no es
+   una versión reducida del sitio, es el mismo sitio con menos scroll. */
+@media (min-width: 900px) { .detalle__control { display: none; } }
+
+/* Catálogo en pantalla angosta: cinco tarjetas × tres filas de capacidad son
+   quince líneas de cifras apiladas, y ninguna se compara con otra porque nunca
+   están las dos a la vista. La comparación que sí funciona —la huella dibujada
+   a escala y los m²— se queda en todas las tarjetas; las capacidades quedan sólo
+   en la que está elegida. La tarjeta ya es un botón con `aria-pressed`, así que
+   esto no inventa una interacción nueva: le da consecuencia visible a la que ya
+   existía, que en la portada (sin escenario 3D) antes no tenía ninguna. */
+@media (max-width: 679.98px) {
+  .carpa__caps { display: none; }
+  .carpa[data-active="1"] .carpa__caps { display: flex; }
+}
+
+/* El descriptor bajo cada logo ("Terminal portuario", "DIDECO") funciona en
+   escritorio, donde el carrusel avanza despacio y hay tiempo de leerlo. En un
+   teléfono el mismo texto pasa volando en cuerpo diminuto: nadie lo alcanza a
+   leer y sí ocupa una línea en cada una de las nueve tarjetas. Se queda el logo,
+   que es lo que hace el trabajo. El nombre sigue en el DOM para el lector de
+   pantalla. */
+@media (max-width: 899.98px) {
+  .cliente__detalle { display: none; }
+}

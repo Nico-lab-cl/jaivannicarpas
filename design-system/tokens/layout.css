@@ -1,0 +1,31 @@
+/* Carpas Jaivanni — layout and grid. */
+:root{
+  --container-max:1280px;   /* @kind spacing */
+  --container-text:640px;   /* @kind spacing */
+  --grid-columns:12;        /* @kind other */
+  --grid-gap:var(--gutter); /* @kind spacing */
+
+  /* Bento tiers (12-col grid) */
+  --bento-tier1-span:6;     /* @kind other */
+  --bento-tier2-span:3;     /* @kind other */
+  --bento-tier3-span:3;     /* @kind other */
+
+  --header-height:88px;         /* @kind spacing */
+  --header-height-mobile:72px;  /* @kind spacing */
+  --fab-size:56px;              /* @kind spacing */
+  --fab-inset:20px;             /* @kind spacing */
+
+  --breakpoint-sm:480px;   /* @kind spacing */
+  --breakpoint-md:768px;   /* @kind spacing */
+  --breakpoint-lg:1024px;  /* @kind spacing */
+  --breakpoint-xl:1280px;  /* @kind spacing */
+
+  /* Every image container locks its ratio — CLS is the technical factor most
+     correlated with form conversion (r = 0.305). */
+  --ratio-hero:21/9;      /* @kind other */
+  --ratio-wide:16/9;      /* @kind other */
+  --ratio-photo:4/3;      /* @kind other */
+  --ratio-portrait:3/4;   /* @kind other */
+  --ratio-tall:9/16;      /* @kind other */
+  --ratio-square:1/1;     /* @kind other */
+}

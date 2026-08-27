@@ -1,0 +1,45 @@
+/* Carpas Jaivanni — typography.
+   Serif display + geometric sans body. The contrast is intentional (craft + modern
+   operation) and guides eyeflow. Never set body copy in the serif. */
+:root{
+  --font-display:'Libre Baskerville','ITC New Baskerville Std',Georgia,serif; /* substitute — see fonts.css */
+  --font-sans:'Montserrat','Helvetica Neue',Arial,sans-serif;
+  --font-body:var(--font-sans);
+  --font-ui:var(--font-sans);
+
+  --fw-light:300;      /* @kind other */
+  --fw-regular:400;    /* @kind other */
+  --fw-medium:500;     /* @kind other */
+  --fw-semibold:600;   /* @kind other */
+  --fw-bold:700;       /* @kind other */
+
+  /* Fluid scale, 390px → 1440px */
+  --text-size-h1:clamp(2.5rem,calc(29.6px + 2.667vw),4.25rem);   /* 40 → 68 */
+  --text-size-h2:clamp(1.875rem,calc(24.8px + 1.333vw),2.75rem); /* 30 → 44 */
+  --text-size-h3:clamp(1.375rem,calc(19.8px + 0.571vw),1.75rem); /* 22 → 28 */
+  --text-size-h4:1.25rem;   /* 20 — Montserrat from H4 down */
+  --text-size-lead:1.1875rem;
+  --text-size-body:clamp(1rem,calc(15.6px + 0.095vw),1.0625rem); /* 16 → 17 */
+  --text-size-small:0.9375rem;
+  --text-size-micro:0.875rem;  /* 14 */
+  --text-size-nano:0.8125rem;  /* 13 */
+
+  --lh-display:1.15;   /* @kind other */
+  --lh-heading:1.25;   /* @kind other */
+  --lh-body:1.6;       /* @kind other */
+  --lh-tight:1.35;     /* @kind other */
+
+  --ls-display:-0.01em;  /* @kind other */
+  --ls-eyebrow:0.16em;   /* @kind other */
+  --ls-button:0.02em;    /* @kind other */
+
+  /* Roles */
+  --type-h1:var(--fw-bold) var(--text-size-h1)/var(--lh-display) var(--font-display);       /* @kind font */
+  --type-h2:var(--fw-bold) var(--text-size-h2)/var(--lh-display) var(--font-display);       /* @kind font */
+  --type-h3:var(--fw-bold) var(--text-size-h3)/var(--lh-heading) var(--font-display);       /* @kind font */
+  --type-h4:var(--fw-semibold) var(--text-size-h4)/var(--lh-tight) var(--font-sans);        /* @kind font */
+  --type-lead:var(--fw-light) var(--text-size-lead)/var(--lh-body) var(--font-sans);        /* @kind font */
+  --type-body:var(--fw-regular) var(--text-size-body)/var(--lh-body) var(--font-sans);      /* @kind font */
+  --type-button:var(--fw-semibold) var(--text-size-small)/1 var(--font-sans);               /* @kind font */
+  --type-eyebrow:var(--fw-medium) var(--text-size-nano)/1.2 var(--font-sans);               /* @kind font */
+}

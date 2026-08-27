@@ -1,0 +1,128 @@
+/* The printable technical sheet.
+
+   Two lives: on screen it sits inside the configurator as a document preview, and
+   on paper it IS the page — everything else is hidden and it fills an A4 with
+   real margins. Both are styled here so they cannot drift apart. */
+
+.ficha {
+  background: #fff;
+  color: var(--text-body);
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
+  border-radius: var(--radius-card);
+  padding: var(--pad-card-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.ficha__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-strong);
+}
+.ficha__id { display: flex; flex-direction: column; gap: 2px; text-align: right; }
+
+.ficha__title {
+  font: var(--type-h3);
+  color: var(--text-strong);
+  margin: 0;
+}
+
+.ficha__body { display: grid; grid-template-columns: 1fr; gap: var(--space-8); }
+@media (min-width: 760px) { .ficha__body { grid-template-columns: 1.15fr 1fr; } }
+
+.ficha__plan {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-input);
+  padding: var(--space-4);
+  align-self: start;
+}
+
+.ficha__specs { display: flex; flex-direction: column; }
+
+.ficha__warn {
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--jv-warning);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--jv-warning-wash);
+  border-radius: var(--radius-input);
+  max-width: var(--measure);
+}
+
+.ficha__notes-title {
+  font: var(--type-eyebrow);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-eyebrow);
+  color: var(--text-muted);
+  margin: 0 0 var(--space-3);
+}
+.ficha__notes ol {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font: var(--type-body);
+  font-size: var(--text-size-micro);
+  color: var(--text-body);
+  max-width: var(--measure);
+}
+.ficha__notes li::marker { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.ficha__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-hairline);
+  font: var(--type-body);
+  font-size: var(--text-size-nano);
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- print ---- */
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  /* Print exactly one element and nothing else.
+
+     Done with visibility rather than display: hiding ancestors with display:none
+     would take the sheet down with them, whereas visibility:hidden is inherited
+     but individually overridable — so the whole page goes invisible, the sheet
+     comes back, and the ancestors keep their boxes for it to be positioned in.
+     That is also why this beats structural selectors: it does not care how
+     deeply the sheet happens to be nested. */
+  body * { visibility: hidden !important; }
+  .ficha, .ficha * { visibility: visible !important; }
+
+  .ficha {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    gap: 6mm;
+    /* Hairlines vanish on many printers below this weight. */
+    --border-hairline: #9a9a97;
+  }
+  .ficha__body { grid-template-columns: 1.15fr 1fr; gap: 8mm; }
+  .ficha__plan { background: #fff; padding: 0; }
+  .ficha, .ficha * { color: #000 !important; }
+  .ficha__warn { background: #fff; border: 1px solid #000; }
+
+  /* A note split across a page break is a note nobody reads. */
+  .ficha__notes, .ficha__foot, .ficha__head { break-inside: avoid; }
+}

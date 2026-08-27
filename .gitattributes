@@ -1,0 +1,15 @@
+# Normaliza los finales de línea en el repositorio (LF) y deja que cada sistema
+# use los suyos en disco. Sin esto, Windows y Linux se pisan el archivo entero
+# en cada commit y los diffs dejan de servir.
+* text=auto eol=lf
+
+# Binarios: nunca convertir.
+*.webp   binary
+*.jpg    binary
+*.jpeg   binary
+*.png    binary
+*.gif    binary
+*.pdf    binary
+*.woff   binary
+*.woff2  binary
+*.ico    binary

@@ -1,0 +1,8 @@
+/* Carpas Jaivanni — webfonts.
+   The manual (§10) specifies ITC New Baskerville Std Bold for the logotype and display,
+   Montserrat Light for the descender line, and Montserrat for all other text.
+
+   SUBSTITUTION: ITC New Baskerville Std is a licensed Linotype face and is not
+   available as a webfont here. Libre Baskerville 700 stands in for it throughout.
+   Swap the @font-face below for the licensed files before production. */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');

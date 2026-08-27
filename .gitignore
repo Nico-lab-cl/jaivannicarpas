@@ -1,0 +1,55 @@
+# Dependencias y artefactos de construcción
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Variables de entorno — si algún día hay un endpoint de formulario con clave,
+# va acá y NO al repositorio.
+.env
+.env.*
+!.env.example
+
+
+# ---------------------------------------------------------------------------
+# ORIGINALES DE CÁMARA — 6,4 GB, no van al repositorio
+# ---------------------------------------------------------------------------
+# Son el material en bruto del que salieron las imágenes del sitio. Los scripts
+# de sitio/scripts/ los leyeron una vez para producir sitio/public/assets/, y
+# ESO sí está versionado: quien clone el repositorio tiene el sitio completo y
+# funcionando sin necesitar estas carpetas.
+#
+# Volver a generar las imágenes (npm run gallery, heroes, logos) sí requiere
+# tenerlas, así que conviene guardarlas fuera del repositorio y no perderlas.
+/2022/
+/2023/
+/Fotos/
+/FOTOS CARPAS 2022-23-24/
+/Mejores Fotos/
+/Panorámico_/
+/JAIVANNI LOGO/
+
+# Lo mismo dentro del design system: son los JPEG originales de 4 MB, no los
+# archivos del sistema de diseño. El código del design system sí se versiona.
+design-system/assets/
+
+# Capturas de trabajo
+debug-homepage.png
+*.debug.png
+
+
+# ---------------------------------------------------------------------------
+# Herramientas de terceros
+# ---------------------------------------------------------------------------
+# Paquetes de skills de Higgsfield instalados localmente. Son documentación de
+# la herramienta, no del sitio, y se reinstalan con `npx skills add`. Se
+# conserva .claude/launch.json, que sí es de este proyecto: define el servidor
+# de desarrollo.
+/.agents/
+/.claude/skills/
+/skills-lock.json
