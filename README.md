@@ -73,27 +73,25 @@ compuesto.
 El repositorio está conectado a Cloudflare por GitHub: cada push a `main`
 despliega solo.
 
-**En el panel de Cloudflare tiene que estar así:**
+**No hace falta configurar nada en el panel.** El único campo que importa es
+*Deploy command*, que ya viene con `npx wrangler deploy`. El resto lo define
+`wrangler.jsonc`, incluida la construcción.
 
-| Campo | Valor |
-|---|---|
-| Build command | `npm run build` |
-| Deploy command | `npx wrangler deploy` |
-| Root directory | *(vacío — la raíz del repositorio)* |
-| Output directory | *(lo define `wrangler.jsonc`; puede dejarse vacío)* |
+Eso es deliberado. Al principio el build vivía en el campo *Build command* del
+panel, y el sitio se publicó dos veces en blanco porque ese campo estaba vacío:
+Cloudflare subía `sitio/` tal cual, cuyo `index.html` carga `/src/main.jsx`, y
+el navegador no sabe ejecutar JSX. `sitio/dist/` no está versionado a propósito
+—así lo publicado nunca queda desfasado del código—, de modo que si nadie
+construye, no hay nada que subir. Con `build.command` dentro de
+`wrangler.jsonc`, el repositorio se despliega solo y no hay un campo que alguien
+pueda vaciar y volver a romper el sitio sin que se note.
 
-**El build ya no depende del panel.** `wrangler.jsonc` lo ejecuta con `build.command`, así que el repositorio se despliega solo. Dejar además `npm run build` en el campo Build command no estorba, pero no hace falta.
-
- `sitio/dist/` no está versionado a
-propósito, así que si Cloudflare no construye, sube el código fuente: el
-`index.html` de `sitio/` carga `/src/main.jsx`, el navegador no sabe ejecutar
-JSX y la página queda **en blanco**. Fue exactamente lo que pasó la primera vez.
-
-Se puede reproducir el despliegue completo en local con el mismo comando que
-corre Cloudflare:
+Se puede reproducir el despliegue entero clonando el repositorio en limpio y
+corriendo el mismo comando que corre Cloudflare:
 
 ```bash
-npm run build      # instala y construye sitio/ → sitio/dist/
+git clone https://github.com/Nico-lab-cl/jaivannicarpas.git
+cd jaivannicarpas && npm run build
 ```
 
 `wrangler.jsonc` define lo demás: `sitio/dist` como directorio de assets,
