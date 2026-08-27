@@ -74,7 +74,12 @@ function paginaPara(id, ruta) {
   const titulo = escapar(meta.titulo);
   const desc = escapar(meta.descripcion);
 
-  let html = plantilla;
+  /* Primero el dominio, en todas partes y de una sola pasada: canonical,
+     og:url, og:image y los tres campos absolutos del JSON-LD. Antes esto se
+     hacía etiqueta por etiqueta, y og:image y el JSON-LD quedaban fuera — al
+     cambiar de dominio seguían apuntando al anterior sin que nada avisara. */
+  let html = plantilla.replaceAll('__SITIO__', base);
+
   html = fijar(html, '<title>', /<title>[\s\S]*?<\/title>/, `<title>${titulo}</title>`);
   html = fijar(html, 'meta description',
     /<meta name="description" content="[\s\S]*?" \/>/,
@@ -94,7 +99,7 @@ function paginaPara(id, ruta) {
 
   /* El JSON-LD de LocalBusiness describe la empresa, no la página, así que se
      deja igual en todas. Lo que sí cambia por ruta es la miga de pan, que es lo
-     que Google usa para mostrar «carpasjaivanni.cl › servicios» en vez de la
+     que Google usa para mostrar «jaivannicarpas.cl › servicios» en vez de la
      URL cruda en el resultado de búsqueda. */
   if (ruta !== '/') {
     const miga = {
@@ -109,6 +114,12 @@ function paginaPara(id, ruta) {
       '</head>',
       `  <script type="application/ld+json">\n${JSON.stringify(miga, null, 2)}\n    </script>\n  </head>`
     );
+  }
+
+  /* Si sobrevivió un marcador, algo se escribió mal en index.html. Vale más que
+     la construcción falle a publicar una etiqueta con "__SITIO__" dentro. */
+  if (html.includes('__SITIO__')) {
+    throw new Error(`Quedaron marcadores __SITIO__ sin sustituir en la ruta ${ruta}`);
   }
 
   return html;
@@ -181,13 +192,7 @@ if (faltantes.size) {
 
 /* Un canonical apuntando a un dominio equivocado le dice a Google que la página
    buena está en otra parte. Vale la pena que se vea al construir. */
-if (base.includes('carpasjaivanni.cl')) {
-  console.log(
-    `\n  Recuerde: el dominio está en SITIO.url (src/data/site.js) y hoy es\n` +
-    `  ${base}. Si el sitio queda en otro lado, cámbielo ANTES de pedir\n` +
-    `  indexación en Google Search Console.`
-  );
-}
+console.log('     dominio aplicado a canonical, og:url, og:image y JSON-LD');
 
 if (String(CONTACTO.telefono).includes('CONFIRMAR')) {
   console.warn('\n  AVISO: CONTACTO.telefono todavía es un marcador de posición.');

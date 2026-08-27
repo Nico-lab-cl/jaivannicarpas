@@ -348,13 +348,14 @@ export const DESTACADAS = [
    canonical y el JSON-LD se generan a partir de esta constante, así que mover el
    sitio a otro dominio es cambiar esta línea y volver a construir.
 
-   [[CONFIRMAR: dominio definitivo]] — hoy apunta a carpasjaivanni.cl, que es lo
-   que se venía usando. Si el sitio queda en otra parte (GitHub Pages, un .com,
-   un subdominio), esto se cambia ANTES de pedir indexación: un canonical que
-   apunta a un dominio que no responde le dice a Google que la página buena está
-   en otro lado, y deja de mostrar la que sí existe. */
+   Confirmado por el cliente: jaivannicarpas.cl. Ojo con el orden de las
+   palabras — no es carpasjaivanni.cl, que es lo que decía el borrador.
+
+   Si algún día el sitio se muda, esto se cambia ANTES de pedir indexación: un
+   canonical que apunta a un dominio que no responde le dice a Google que la
+   página buena está en otro lado, y deja de mostrar la que sí existe. */
 export const SITIO = {
-  url: 'https://carpasjaivanni.cl',
+  url: 'https://jaivannicarpas.cl',
   nombre: 'Carpas Jaivanni',
   idioma: 'es-CL',
 };

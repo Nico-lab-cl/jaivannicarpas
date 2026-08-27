@@ -33,12 +33,14 @@ saldrían compartiendo título y canonical.
 
 ## ANTES DE PUBLICAR
 
-Tres cosas están pendientes y ninguna se puede resolver desde el código.
+Pendientes antes de salir a producción.
 
-**1. El dominio.** Está escrito una sola vez, en `SITIO.url` dentro de
-`sitio/src/data/site.js`, y hoy dice `https://carpasjaivanni.cl`. De ahí salen
-los canonical, el sitemap, el robots y las tarjetas de WhatsApp y LinkedIn. Si
-el sitio queda en otra dirección, cámbielo y reconstruya **antes** de pedir
+**1. ~~El dominio~~ — resuelto.** Es **jaivannicarpas.cl**, ya aplicado. Está
+escrito una sola vez de verdad, en `SITIO.url` dentro de `sitio/src/data/site.js`;
+`index.html` sólo lleva un marcador que el script de construcción sustituye. De
+ahí salen los canonical, el sitemap, el robots, `og:image` y el JSON-LD.
+
+Si algún día se muda, se cambia esa línea y se reconstruye **antes** de pedir
 indexación: un canonical que apunta a un dominio que no responde le dice a Google
 que la página buena está en otra parte.
 
