@@ -7,7 +7,7 @@ export const PENDING = '[[CONFIRMAR]]';
 /* Legal identity from the Registro de Empresas y Sociedades certificate
    (CVE CR3IeaQWptgF, emitido 21-08-2026). Confirmado, no inferido. */
 export const CONTACTO = {
-  correo: 'eventosjaivanni@gmail.com',
+  correo: 'contacto@jaivannicarpas.cl',
   razonSocial: 'Inversiones Bauzá Tapia Limitada',
   rut: '78.496.341-1',
   domicilio: 'San Antonio, Región de Valparaíso',
