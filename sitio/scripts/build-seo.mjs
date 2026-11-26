@@ -38,10 +38,17 @@ const dist = path.join(raiz, 'dist');
 const base = SITIO.url.replace(/\/$/, '');
 const rutas = [...PAGES, ...RUTAS_EXTRA];
 
-/* La URL absoluta de una ruta. La portada lleva barra final y las demás no:
-   hay que elegir una forma y usar siempre la misma, porque /servicios y
-   /servicios/ son URLs distintas para un buscador. */
-const urlDe = (ruta) => (ruta === '/' ? `${base}/` : `${base}${ruta}`);
+/* La URL absoluta de una ruta, siempre con barra final. Hay que elegir una
+   forma y usar siempre la misma, porque /servicios y /servicios/ son URLs
+   distintas para un buscador — pero la forma no se elige al gusto: la decide
+   el servidor. El `html_handling: "auto-trailing-slash"` del wrangler.jsonc
+   sirve /servicios/ y responde 307 a /servicios, así que la URL final es la
+   que lleva barra.
+   Sin la barra, el canonical de cada página apuntaba a una dirección que
+   redirige de vuelta a ella misma, y las seis entradas del sitemap eran
+   redirecciones en vez de páginas. Google las resuelve igual, pero ignora el
+   canonical — justo lo que este guión existe para que no pase. */
+const urlDe = (ruta) => (ruta === '/' ? `${base}/` : `${base}${ruta}/`);
 
 if (!fs.existsSync(path.join(dist, 'index.html'))) {
   console.error('No hay dist/index.html. Ejecute `vite build` antes que esto.');
